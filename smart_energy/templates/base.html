@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Smart Energy{% endblock %} | Smart Energy Consumption</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="topbar d-print-none">
+  <div class="container d-flex flex-wrap align-items-center gap-2 py-2">
+    <a class="brand me-3" href="{{ url_for('dashboard.home') }}">&#9889; Smart Energy</a>
+    {% if g.user %}
+      {% set links = [('dashboard.index','Dashboard'),('appliances.index','Appliances'),('readings.index','Readings'),('prediction.index','Prediction'),('billing.bill','Bill'),('billing.alerts','Alerts'),('reports.tips','Tips'),('reports.report','Report')] %}
+      {% if g.user.role == 'admin' %}{% set links = links + [('admin.users','Users'),('admin.tariffs','Tariffs')] %}{% endif %}
+      {% for endpoint, label in links %}
+        <a class="navlink {{ 'active' if request.endpoint == endpoint }}" href="{{ url_for(endpoint) }}">{{ label }}{% if endpoint == 'billing.alerts' and unread %} <span class="badge bg-danger">{{ unread }}</span>{% endif %}</a>
+      {% endfor %}
+      <a class="navlink ms-auto" href="{{ url_for('auth.profile') }}">{{ g.user.name }}</a>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-light">Log out</button>
+      </form>
+    {% endif %}
+  </div>
+</nav>
+<main class="container py-4">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ category }} py-2">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+</body>
+</html>

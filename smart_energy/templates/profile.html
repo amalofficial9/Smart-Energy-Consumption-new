@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Profile</h1>
+<div class="row g-3"><div class="col-md-6"><div class="card"><div class="card-body">
+<h2 class="h5">Details and budget</h2><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="details">
+<p class="text-muted">{{ g.user.email }}</p>
+<div class="mb-3"><label class="form-label" for="name">Name</label><input class="form-control" id="name" name="name" type="text" required value="{{ g.user.name }}"></div>
+<div class="mb-3"><label class="form-label" for="monthly_budget">Monthly budget (Rs., 0 for none)</label><input class="form-control" id="monthly_budget" name="monthly_budget" type="number" min="0" step="0.01" value="{{ g.user.monthly_budget }}"></div>
+<button class="btn btn-primary">Save</button></form></div></div></div>
+<div class="col-md-6"><div class="card"><div class="card-body"><h2 class="h5">Change password</h2>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="password">
+<div class="mb-3"><label class="form-label" for="current">Current password</label><input class="form-control" id="current" name="current" type="password" required></div>
+<div class="mb-3"><label class="form-label" for="password">New password</label><input class="form-control" id="password" name="password" type="password" required minlength="8"></div>
+<button class="btn btn-primary">Change password</button></form></div></div></div></div>
+{% endblock %}

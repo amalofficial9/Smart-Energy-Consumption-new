@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+.venv/
+instance/
+models/model.joblib
+models/model_info.json
+data/household_power_consumption*
+

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Readings{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Daily readings</h1>
+<div class="row g-3 mb-3"><div class="col-md-6"><div class="card h-100"><div class="card-body"><h2 class="h5">Enter a reading</h2>
+<form method="post" class="row g-2 align-items-end"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="col-6"><label class="form-label" for="reading_date">Date</label><input class="form-control" id="reading_date" name="reading_date" type="date" required value="{{ today }}" max="{{ today }}"></div>
+<div class="col-6"><label class="form-label" for="units_kwh">Units used that day (kWh)</label><input class="form-control" id="units_kwh" name="units_kwh" type="number" required min="0" max="1000" step="any"></div>
+<div class="col-12"><button class="btn btn-primary">Save</button> <small class="text-muted">Saving an existing date updates it.</small></div></form></div></div></div>
+<div class="col-md-6"><div class="card h-100"><div class="card-body"><h2 class="h5">Upload CSV</h2>
+<form method="post" action="{{ url_for('readings.upload') }}" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input class="form-control mb-2" type="file" name="file" accept=".csv" required>
+<button class="btn btn-primary">Upload</button> <a class="ms-2" href="{{ url_for('readings.sample') }}">Download sample CSV</a></form>
+<small class="text-muted">Columns: date,units_kwh (maximum 2 MB)</small></div></div></div></div>
+{% if rows %}<div class="table-responsive"><table class="table table-sm table-hover bg-white">
+<thead><tr><th>Date</th><th>kWh</th><th>Source</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.reading_date }}</td><td>{{ '%.2f'|format(r.units_kwh) }}</td><td>{{ r.source }}</td><td class="text-end"><form method="post" action="{{ url_for('readings.delete', reading_id=r.reading_id) }}" class="d-inline" data-confirm="Delete this item?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>{% endfor %}
+</tbody></table></div>
+<p>Page {{ page }} of {{ pages }} ({{ total }} readings)
+{% if page > 1 %}<a class="ms-2" href="?page={{ page-1 }}">Newer</a>{% endif %}
+{% if page < pages %}<a class="ms-2" href="?page={{ page+1 }}">Older</a>{% endif %}</p>
+{% else %}<p class="text-muted">No readings yet.</p>{% endif %}
+{% endblock %}

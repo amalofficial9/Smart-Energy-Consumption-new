@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Prediction{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Consumption prediction</h1>
+{% if demo_model %}<div class="alert alert-warning">The model is trained on <strong>synthetic demo data</strong>. Train it on the Kaggle dataset before showing results (see README).</div>{% endif %}
+<p>{% for d in (7, 30) %}<a class="btn btn-sm {{ 'btn-primary' if days == d else 'btn-outline-primary' }} me-1" href="?days={{ d }}">Next {{ d }} days</a>{% endfor %}
+<a class="ms-2" href="{{ url_for('prediction.model') }}">Model accuracy</a></p>
+{% if result %}
+<div class="row g-3 mb-3"><div class="col-md-4"><div class="card stat"><div class="card-body"><div class="text-muted">Predicted use</div><div class="fs-3 fw-bold">{{ '%.1f'|format(total) }} kWh</div></div></div></div>
+<div class="col-md-4"><div class="card stat"><div class="card-body"><div class="text-muted">Estimated cost</div><div class="fs-3 fw-bold">Rs. {{ '%.2f'|format(cost) }}</div></div></div></div>
+<div class="col-md-4"><div class="card stat"><div class="card-body"><div class="text-muted">Method</div><div class="fs-5 fw-bold">{{ result.method }}</div></div></div></div></div>
+<p class="text-muted">{{ result.note }} The forecast starts on {{ result.points[0][0] }}, the day after your latest reading. Longer forecasts are less reliable.{% if days == 7 %} The 7-day cost is that share of a 30-day bill at the same rate of use.{% endif %}</p>
+<div class="card mb-3"><div class="card-body"><div class="chart" data-chart="forecast-data" data-type="line"></div></div></div>
+<script type="application/json" id="forecast-data">{{ chart|tojson }}</script>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="days" value="{{ days }}"><button class="btn btn-success">Save this prediction</button></form>
+{% else %}<div class="alert alert-info">Add readings first.</div>{% endif %}
+{% if history %}<h2 class="h5 mt-4">Saved predictions</h2><div class="table-responsive"><table class="table table-sm bg-white"><thead><tr><th>Saved on</th><th>Period</th><th>kWh</th><th>Cost (Rs.)</th></tr></thead><tbody>
+{% for p in history %}<tr><td>{{ p.created_at }}</td><td>{{ p.period }}</td><td>{{ '%.1f'|format(p.predicted_kwh) }}</td><td>{{ '%.2f'|format(p.estimated_cost) }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

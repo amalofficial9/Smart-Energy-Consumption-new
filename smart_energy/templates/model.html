@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Model accuracy{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Model accuracy</h1>
+{% if info %}
+{% if demo_model %}<div class="alert alert-warning">These figures come from <strong>synthetic demo data</strong>, not the Kaggle dataset.</div>{% endif %}
+<p>Data: {{ 'Kaggle household power consumption' if info.source == 'kaggle' else 'synthetic demo' }}, {{ info.date_range[0] }} to {{ info.date_range[1] }}. {{ info.usable_days }} usable days: {{ info.train_days }} training, {{ info.validation_days }} validation, {{ info.test_days }} test (in date order).</p>
+<div class="table-responsive"><table class="table bg-white"><thead><tr><th>Model (test data, next-day prediction)</th><th>MAE (kWh)</th><th>RMSE (kWh)</th><th>R&sup2;</th></tr></thead><tbody>
+{% for name, m in info.test.items() %}<tr class="{{ 'table-success' if name == info.best_model }}"><td>{{ name }}{% if name == info.best_model %} (used by the app){% endif %}</td><td>{{ m.MAE }}</td><td>{{ m.RMSE }}</td><td>{{ m.R2 }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="text-muted">The model used by the app was chosen on the validation data, before looking at the test data. Lower MAE and RMSE are better.</p>
+<div class="card"><div class="card-body"><h2 class="h5">Actual and predicted, last test days (kWh)</h2><div class="chart" data-chart="test-data" data-type="line"></div></div></div>
+<script type="application/json" id="test-data">{{ chart|tojson }}</script>
+{% else %}<div class="alert alert-info">No model yet. Run <code>python train.py</code>.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Dashboard</h1>
+{% if not has_data %}<div class="alert alert-info">No data yet. <a href="{{ url_for('readings.index') }}">Add a reading or upload a CSV file</a> to see your charts.</div>{% endif %}
+<div class="row g-3 mb-3">
+{% set cards = [('Units in ' ~ (summary.label if summary else 'this month'), '%.1f kWh'|format(summary.units) if summary else '-'),
+  ('Estimated bill', 'Rs. %.2f'|format(summary.cost) if summary else '-'),
+  ('Budget used', '%.0f%%'|format(used) if used is not none else 'No budget set')] %}
+{% for label, value in cards %}<div class="col-md-4"><div class="card stat"><div class="card-body"><div class="text-muted">{{ label }}</div><div class="fs-3 fw-bold">{{ value }}</div>
+{% if loop.last and used is not none %}<div class="progress"><div class="progress-bar {{ 'bg-danger' if used >= 100 else ('bg-warning' if used >= 80 else 'bg-success') }}" style="width: {{ [used,100]|min }}%"></div></div>{% endif %}
+</div></div></div>{% endfor %}</div>
+{% if alerts %}{% for a in alerts %}<div class="alert alert-warning py-2">{{ a.message }}</div>{% endfor %}{% endif %}
+{% if has_data %}
+<div class="card mb-3"><div class="card-body"><h2 class="h5">Daily consumption, last 30 readings (kWh)</h2><div class="chart" data-chart="daily-data"></div></div></div>
+<div class="row g-3 mb-3">
+{% for key, title in [('weekly','Weekly consumption (kWh)'),('monthly','Monthly consumption (kWh)')] %}
+<div class="col-lg-6"><div class="card"><div class="card-body"><h2 class="h5">{{ title }}</h2><div class="chart" data-chart="{{ key }}-data"></div></div></div></div>{% endfor %}</div>
+{% for key, data in charts.items() %}<script type="application/json" id="{{ key }}-data">{{ {'labels': data['labels'], 'series': [{'label': 'kWh', 'values': data['values']}]}|tojson }}</script>{% endfor %}
+{% endif %}
+<div class="card"><div class="card-body"><h2 class="h5">Highest consuming appliances</h2>
+{% for a in appliances %}<div class="d-flex justify-content-between"><span>{{ a.name }}</span><span>{{ '%.1f'|format(a.monthly_kwh) }} kWh/month</span></div>
+<div class="progress mb-2"><div class="progress-bar" style="width: {{ a.share }}%"></div></div>
+{% else %}<p class="text-muted mb-0"><a href="{{ url_for('appliances.index') }}">Add appliances</a> to see this.</p>{% endfor %}</div></div>
+{% endblock %}

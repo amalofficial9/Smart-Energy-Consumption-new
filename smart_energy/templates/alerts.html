@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Alerts{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Alerts</h1>
+{% if unread %}<form method="post" action="{{ url_for('billing.mark_read') }}" class="mb-3"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-primary">Mark all as read</button></form>{% endif %}
+{% for a in rows %}<div class="alert {{ 'alert-secondary' if a.is_read else 'alert-warning' }}">{{ a.message }}<br><small>{{ a.created_at }}</small></div>
+{% else %}<p class="text-muted">No alerts. Set a monthly budget in your <a href="{{ url_for('auth.profile') }}">profile</a> to receive them.</p>{% endfor %}
+{% endblock %}

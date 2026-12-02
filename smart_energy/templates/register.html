@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="card auth"><div class="card-body">
+<h1 class="h4 mb-3">Create account</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="mb-3"><label class="form-label" for="name">Name</label><input class="form-control" id="name" name="name" type="text" required maxlength="100" value="{{ request.form.name }}"></div>
+<div class="mb-3"><label class="form-label" for="email">Email</label><input class="form-control" id="email" name="email" type="email" required maxlength="150" value="{{ request.form.email }}"></div>
+<div class="mb-3"><label class="form-label" for="password">Password (8+ characters, letters and numbers)</label><input class="form-control" id="password" name="password" type="password" required minlength="8"></div>
+<div class="mb-3"><label class="form-label" for="confirm">Confirm password</label><input class="form-control" id="confirm" name="confirm" type="password" required></div>
+<button class="btn btn-primary w-100">Register</button></form>
+<p class="mt-3 mb-0 text-center"><a href="{{ url_for('auth.login') }}">Back to log in</a></p>
+</div></div>
+{% endblock %}

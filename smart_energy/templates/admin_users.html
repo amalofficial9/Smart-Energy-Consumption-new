@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">User accounts</h1><div class="table-responsive"><table class="table bg-white"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>
+{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td class="text-end">
+{% if u.user_id != g.user.user_id %}<form method="post" action="{{ url_for('admin.change_role', user_id=u.user_id) }}" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="role" value="{{ 'user' if u.role == 'admin' else 'admin' }}"><button class="btn btn-sm btn-outline-primary">Make {{ 'user' if u.role == 'admin' else 'admin' }}</button></form>
+<form method="post" action="{{ url_for('admin.delete_user', user_id=u.user_id) }}" class="d-inline" data-confirm="Delete this user and all their data?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>{% else %}<span class="text-muted">You</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

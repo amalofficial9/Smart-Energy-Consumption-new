@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Tips{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Energy-saving tips</h1><div class="row g-3">
+{% for title, text in tips %}<div class="col-md-6"><div class="card h-100 tip"><div class="card-body"><h2 class="h5">{{ title }}</h2><p class="mb-0">{{ text }}</p></div></div></div>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Tariffs{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Tariff slabs</h1>
+<p class="text-muted">The starting values are samples, not an official tariff. Enter slabs from lowest to highest and leave the last upper limit blank. Empty rows are ignored.</p>
+<form method="post" class="card"><div class="card-body"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row g-2 fw-bold"><div class="col-6">Upper limit (units)</div><div class="col-6">Rate (Rs. per unit)</div></div>
+{% for r in rows %}<div class="row g-2 mt-0"><div class="col-6"><input class="form-control" name="max_units" type="number" step="any" min="0" value="{{ r.max_units if r.max_units is not none else '' }}"></div><div class="col-6"><input class="form-control" name="rate" type="number" step="any" min="0" value="{{ r.rate_per_unit }}"></div></div>{% endfor %}
+{% for i in range(blanks) %}<div class="row g-2 mt-0"><div class="col-6"><input class="form-control" name="max_units" type="number" step="any" min="0"></div><div class="col-6"><input class="form-control" name="rate" type="number" step="any" min="0"></div></div>{% endfor %}
+<button class="btn btn-primary mt-3">Save slabs</button></div></form>
+{% endblock %}

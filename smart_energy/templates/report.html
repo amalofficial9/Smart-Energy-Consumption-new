@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Report{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Consumption report</h1>
+<form class="row g-2 align-items-end mb-3 d-print-none">
+<div class="col-auto"><label class="form-label" for="start">From</label><input class="form-control" type="date" id="start" name="start" value="{{ start }}"></div>
+<div class="col-auto"><label class="form-label" for="end">To</label><input class="form-control" type="date" id="end" name="end" value="{{ end }}"></div>
+<div class="col-auto"><button class="btn btn-primary">Show</button> <button class="btn btn-outline-primary" name="format" value="csv">Download CSV</button> <button type="button" class="btn btn-outline-dark" data-print>Print / Save as PDF</button></div></form>
+<p><strong>{{ g.user.name }}</strong> | {{ start }} to {{ end }}</p>
+{% if rows %}
+<p>Total: <strong>{{ '%.2f'|format(total) }} kWh</strong> | Daily average: {{ '%.2f'|format(stats.average) }} kWh | Estimated energy charge: Rs. {{ '%.2f'|format(cost) }}<br>
+Highest: {{ stats.highest.reading_date }} ({{ stats.highest.units_kwh }} kWh) | Lowest: {{ stats.lowest.reading_date }} ({{ stats.lowest.units_kwh }} kWh)</p>
+<p class="text-muted small">The charge applies the monthly slabs to the units of each calendar month inside this range.</p>
+{% if appliances %}<h2 class="h5">Appliances (estimated per 30 days)</h2><table class="table table-sm bg-white"><tbody>{% for a in appliances %}<tr><td>{{ a.name }}</td><td>{{ '%.1f'|format(a.monthly_kwh) }} kWh</td></tr>{% endfor %}</tbody></table>{% endif %}
+<h2 class="h5">Readings</h2><table class="table table-sm bg-white"><thead><tr><th>Date</th><th>kWh</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ r.reading_date }}</td><td>{{ '%.2f'|format(r.units_kwh) }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<div class="alert alert-info">No readings in this period.</div>{% endif %}
+{% endblock %}
